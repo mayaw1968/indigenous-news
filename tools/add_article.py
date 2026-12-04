@@ -9,6 +9,8 @@ article.json 欄位：
   body_html   評論本文 HTML：從第一個 <h2> 起，到 <h3>資料來源</h3> 的 <ul> 止
   script_html 播報稿 HTML：從 <h2>【開場｜…】</h2> 起，到結語止（不含播報備註）
   script_notes 播報備註 <li> 內容的字串陣列（可省略）
+  script_html 可省略（沒有播報稿時不顯示該區塊）
+  imported    true 表示內容轉自既有原稿（Markdown 轉 HTML），不強制資料來源附連結
 主題依星期自動決定；篇數與「最後更新」自動更新；依日期新到舊插入。
 """
 import sys, re, json, html, datetime
@@ -29,8 +31,9 @@ def main():
     theme = BY_WD[d.weekday()]; tn = TH[theme]; wd = WD_ZH[d.weekday()]
     title = a["title"]; assert '"' not in title
     regions = a["regions"]; assert len(regions) >= 3, "至少三地"
-    body, script = a["body_html"], a["script_html"]
-    assert "<h3>資料來源</h3>" in body and "href=" in body.split("<h3>資料來源</h3>")[1], "資料來源須附連結"
+    body, script = a["body_html"], a.get("script_html", "")
+    if not a.get("imported"):  # 匯入既有原稿時不強制檢查
+        assert "<h3>資料來源</h3>" in body and "href=" in body.split("<h3>資料來源</h3>")[1], "資料來源須附連結"
     assert f"data-slug='{slug}'" not in s, "該日期已存在"
     date_zh = f"{d.year}年{d.month}月{d.day}日（星期{wd}）"
     spoken = len(text(re.sub(r"<h2>.*?</h2>", "", script)))
@@ -52,8 +55,8 @@ def main():
            f"data-search=\"{e(search)}\"><div class='kicker'>{tn}</div><h1>{title}</h1>"
            f"<div class='byline meta'><time>{date_zh}</time><span class='tag th'>{tn}</span>{tags}</div>"
            f"<div class='body'>{head}{body}</div>"
-           f"<details class='script'><summary>📻 當日主播播報稿（約 {mins} 分鐘）</summary>"
-           f"<div class='inner body'>{shead}{script}{stail}</div></details>"
+           + (f"<details class='script'><summary>📻 當日主播播報稿（約 {mins} 分鐘）</summary>"
+              f"<div class='inner body'>{shead}{script}{stail}</div></details>" if script else "") +
            f"<div class='navlinks'><a href='#/' class='back'>← 回總覽</a><span></span></div></article>")
     # 依日期新到舊找插入點
     pos = None

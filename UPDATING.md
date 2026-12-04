@@ -21,3 +21,6 @@
 1. 寫好 `article.json`（欄位見 `tools/add_article.py` 開頭說明），放在 repo 外。
 2. 推送前先 `git fetch origin && git reset --hard origin/main`，再執行 `python3 tools/add_article.py article.json`，立即 commit 並 push 到 `main`。push 被拒就重做本步驟。
 3. 找不到足夠可查證報導的日期不寫，在 `tools/skipped.txt` 加一行「日期＋原因」，一併推送。
+
+## 匯入既有原稿
+作者電腦上的 `桌面/全球原住民族新聞評論/全球原住民族新聞評論_YYYYMMDD.md` 是每日評論原稿（同資料夾檔名含「播報稿」「主播」「口播」者為當日播報稿）。網站以原稿為準：內容原樣轉成 HTML（`## `→`<h2>`、`### `→`<h3>`，保留粗體、清單、連結），不改寫、不增刪；`title` 取第一行 `# ` 後文字，本文從第一個 `## ` 起；`article.json` 加 `"imported": true`。
